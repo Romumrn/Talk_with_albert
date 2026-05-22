@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talk with Albert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f3ee;
+  --white:#ffffff;
+  --surface:#faf9f6;
+  --border:#e2ddd4;
+  --border2:#cdc7bc;
+  --blue:#1a3fff;
+  --blue-light:#e8ecff;
+  --blue-mid:#3d5afc;
+  --red:#e63030;
+  --red-light:#ffeaea;
+  --text:#111118;
+  --dim:#6b6760;
+  --muted:#aea89e;
+  --ok:#0a9e5c;
+  --err:#e63030;
+  --r:18px;--rs:10px;
+  --shadow: 0 2px 12px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.04);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.10), 0 2px 8px rgba(0,0,0,.06);
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Bricolage Grotesque',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+
+/* HEADER */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;
+  background:var(--white);
+  border-bottom:1.5px solid var(--border);
+  flex-shrink:0;gap:12px;flex-wrap:wrap;
+  box-shadow: 0 1px 0 var(--border);
+}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-name{font-size:1.25rem;font-weight:800;letter-spacing:-.03em;color:var(--text)}
+.logo-name span{color:var(--blue)}
+.badge-fr{
+  display:inline-flex;align-items:center;gap:0;overflow:hidden;
+  border-radius:5px;border:1.5px solid var(--border);height:20px;flex-shrink:0
+}
+.badge-fr div{width:8px;height:100%}
+.badge-fr .bl{background:#002395}
+.badge-fr .wh{background:#fff}
+.badge-fr .rd{background:#ED2939}
+.badge-dinum{
+  font-family:'IBM Plex Mono',monospace;font-size:.58rem;font-weight:500;
+  color:var(--dim);border:1px solid var(--border);border-radius:4px;
+  padding:2px 7px;letter-spacing:.06em;text-transform:uppercase
+}
+.header-right{display:flex;align-items:center;gap:10px}
+.key-status{display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--dim)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--ok)}
+.dot.err{background:var(--err)}
+.model-select{
+  background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);
+  color:var(--dim);font-family:'IBM Plex Mono',monospace;font-size:.62rem;
+  padding:6px 10px;outline:none;cursor:pointer;transition:border-color .2s;max-width:200px;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23aea89e' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;padding-right:26px;
+}
+.model-select:focus{border-color:var(--blue)}
+
+/* ══════════════════════════════════════════
+   ALBERT — Big South Park character
+══════════════════════════════════════════ */
+.albert-stage{
+  display:flex;flex-direction:column;align-items:center;
+  padding:18px 0 10px;
+  flex-shrink:0;
+  background:var(--bg);
+  border-bottom:1.5px solid var(--border);
+}
+.albert-figure{
+  position:relative;width:120px;height:140px;
+  user-select:none;cursor:default;
+}
+
+/* ── Body / coat ── */
+.al-body{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:96px;height:72px;
+  background:#1a3fff;
+  border-radius:10px 10px 0 0;
+  border:2.5px solid #0f28c7;
+}
+/* Collar / white shirt */
+.al-shirt{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:28px;height:62px;
+  background:#f8f8f8;
+  border-left:1.5px solid #ccc;
+  border-right:1.5px solid #ccc;
+}
+/* Tie */
+.al-tie{
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:12px;height:50px;
+  background:#d62828;
+  clip-path:polygon(20% 0%, 80% 0%, 100% 70%, 50% 100%, 0% 70%);
+}
+/* Suit lapels */
+.al-lapel-l{
+  position:absolute;bottom:16px;left:50%;
+  width:22px;height:38px;
+  background:#1a3fff;
+  border:2.5px solid #0f28c7;
+  border-radius:0 0 0 8px;
+  transform:rotate(-18deg) translateX(-32px);
+}
+.al-lapel-r{
+  position:absolute;bottom:16px;left:50%;
+  width:22px;height:38px;
+  background:#1a3fff;
+  border:2.5px solid #0f28c7;
+  border-radius:0 0 8px 0;
+  transform:rotate(18deg) translateX(10px);
+}
+/* Neck */
+.al-neck{
+  position:absolute;bottom:70px;left:50%;transform:translateX(-50%);
+  width:20px;height:14px;
+  background:#f5c88a;
+  border-left:1.5px solid #d4a05a;
+  border-right:1.5px solid #d4a05a;
+}
+/* Head */
+.al-head{
+  position:absolute;top:22px;left:50%;transform:translateX(-50%);
+  width:72px;height:58px;
+  background:#f5c88a;
+  border-radius:44% 44% 40% 40%;
+  border:2px solid #d4a05a;
+}
+/* Beret */
+.al-beret{
+  position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  width:80px;height:24px;
+  background:#c0392b;
+  border-radius:50% 50% 0 0;
+  border:2px solid #962d22;
+}
+.al-beret::after{
+  content:'';position:absolute;bottom:-3px;left:-4px;right:-4px;height:9px;
+  background:#a93226;border-radius:3px;
+}
+.al-beret-pom{
+  position:absolute;top:4px;left:50%;transform:translateX(-50%);
+  width:14px;height:14px;
+  background:#e74c3c;border-radius:50%;
+  border:2px solid #c0392b;
+}
+/* Eyes */
+.al-eyes{
+  position:absolute;top:28px;left:50%;transform:translateX(-50%);
+  width:48px;display:flex;justify-content:space-between;align-items:center;
+}
+.al-eye{
+  width:11px;height:12px;
+  background:#1a1a2e;
+  border-radius:50%;
+  position:relative;
+}
+.al-eye::after{
+  content:'';position:absolute;top:2px;left:2px;
+  width:4px;height:4px;background:rgba(255,255,255,.55);border-radius:50%;
+}
+/* Eyebrows */
+.al-brows{
+  position:absolute;top:22px;left:50%;transform:translateX(-50%);
+  width:52px;display:flex;justify-content:space-between;
+}
+.al-brow{
+  width:13px;height:4px;
+  background:#5c3317;
+  border-radius:3px;
+}
+.al-brow.l{transform:rotate(-6deg)}
+.al-brow.r{transform:rotate(6deg)}
+/* Mustache */
+.al-moustache{
+  position:absolute;top:48px;left:50%;transform:translateX(-50%);
+  display:flex;gap:3px;
+}
+.al-moustache div{
+  width:16px;height:8px;
+  background:#3d2310;
+  border-radius:0 0 10px 10px;
+}
+.al-moustache div:first-child{transform:rotate(-8deg);transform-origin:right center}
+.al-moustache div:last-child{transform:rotate(8deg);transform-origin:left center}
+/* Mouth */
+.al-mouth{
+  position:absolute;top:57px;left:50%;transform:translateX(-50%);
+  width:24px;height:7px;
+  background:#c0392b;
+  border-radius:0 0 12px 12px;
+  overflow:hidden;
+  transition:height .08s;
+}
+.al-mouth-inner{width:100%;height:100%;background:#7f1d1d;border-radius:0 0 12px 12px}
+
+/* Talking animation */
+.talking .al-mouth{animation:flap .13s steps(1) infinite}
+@keyframes flap{
+  0%{height:4px}25%{height:14px}50%{height:5px}75%{height:16px}100%{height:4px}
+}
+/* Idle bob */
+.albert-figure{animation:bob 3.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.talking{animation:none!important}
+
+.albert-name{
+  font-size:.72rem;font-weight:500;color:var(--dim);
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;
+  margin-top:4px;
+}
+.albert-status{
+  font-size:.65rem;color:var(--muted);font-family:'IBM Plex Mono',monospace;
+  margin-top:2px;
+  min-height:16px;
+  transition:color .3s;
+}
+.albert-status.active{color:var(--blue);font-weight:500}
+
+/* ══════ CHAT ══════ */
+main{
+  flex:1;overflow-y:auto;padding:20px 28px;
+  display:flex;flex-direction:column;gap:14px;
+  scroll-behavior:smooth;
+  background:var(--bg);
+}
+main::-webkit-scrollbar{width:4px}
+main::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;min-height:120px;gap:10px;opacity:.45;user-select:none;pointer-events:none;text-align:center
+}
+.empty p{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--dim);line-height:1.7}
+.msg{display:flex;gap:10px;align-items:flex-start;max-width:760px;animation:pop .22s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.ava{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.62rem;font-weight:700;margin-top:2px;
+  border:1.5px solid var(--border);
+}
+.ava.user{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ava.ai{background:var(--white);font-size:.82rem}
+.bubble{
+  padding:11px 15px;border-radius:var(--r);
+  font-size:.875rem;line-height:1.72;
+  max-width:580px;word-break:break-word;
+  box-shadow:var(--shadow);
+}
+.msg.user .bubble{
+  background:var(--blue);color:#fff;
+  border-radius:var(--r) 6px var(--r) var(--r);
+}
+.msg.ai .bubble{
+  background:var(--white);color:var(--text);
+  border:1.5px solid var(--border);
+  border-radius:6px var(--r) var(--r) var(--r);
+}
+.bubble-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:5px;
+}
+.bubble-label{font-family:'IBM Plex Mono',monospace;font-size:.55rem;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.msg.user .bubble-label{color:rgba(255,255,255,.5)}
+
+/* TTS button */
+.btn-tts{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--blue-light);border:1px solid rgba(26,63,255,.18);
+  color:var(--blue);border-radius:20px;
+  padding:3px 8px 3px 6px;font-size:.6rem;font-weight:600;
+  font-family:'IBM Plex Mono',monospace;
+  cursor:pointer;transition:background .15s,transform .1s;
+  letter-spacing:.03em;flex-shrink:0;
+  outline:none;
+}
+.btn-tts:hover{background:rgba(26,63,255,.14);transform:scale(1.04)}
+.btn-tts:active{transform:scale(.97)}
+.btn-tts.playing{background:var(--red-light);border-color:rgba(230,48,48,.2);color:var(--red)}
+.btn-tts svg{width:11px;height:11px}
+
+.typing{display:flex;gap:4px;align-items:center;padding:3px 0}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--border2);animation:bounce 1.1s infinite}
+.typing span:nth-child(2){animation-delay:.18s}
+.typing span:nth-child(3){animation-delay:.36s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* ══════ INPUT ZONE ══════ */
+.input-zone{
+  padding:12px 20px 14px;
+  background:var(--white);
+  border-top:1.5px solid var(--border);
+  flex-shrink:0;
+  box-shadow:0 -1px 0 var(--border);
+}
+/* Waveform */
+.waveform{
+  height:46px;display:none;align-items:center;justify-content:center;gap:0;
+  margin-bottom:10px;padding:6px 14px;
+  background:var(--red-light);border-radius:var(--r);border:1.5px solid rgba(230,48,48,.2);
+  position:relative;overflow:hidden
+}
+.waveform.active{display:flex}
+.rec-badge{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;gap:5px;
+  font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--red);letter-spacing:.1em;font-weight:500
+}
+.rec-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.bars{display:flex;align-items:center;gap:2px;height:100%;margin-left:52px;margin-right:72px}
+.bar{width:3px;border-radius:2px;background:var(--red);height:4px;opacity:.7;transition:height .07s ease}
+.timer-wrap{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.timer-text{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--red)}
+.silence-track{width:44px;height:3px;background:rgba(230,48,48,.2);border-radius:2px;overflow:hidden;display:none}
+.silence-track.show{display:block}
+.silence-fill{height:100%;background:var(--red);border-radius:2px;transform-origin:left}
+/* Processing */
+.processing{display:none;align-items:center;gap:8px;margin-bottom:8px}
+.processing.show{display:flex}
+.spin{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.processing span{font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--dim)}
+/* Preview */
+.preview{
+  font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--dim);
+  font-style:italic;margin-bottom:8px;padding:7px 12px;
+  background:var(--bg);border-radius:var(--rs);
+  border-left:2.5px solid var(--blue);display:none
+}
+.preview.show{display:block}
+/* Text row */
+.text-row{display:flex;gap:8px;align-items:flex-end}
+textarea{
+  flex:1;background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--r);color:var(--text);
+  font-family:'Bricolage Grotesque',sans-serif;font-size:.875rem;line-height:1.5;
+  padding:11px 15px;outline:none;resize:none;min-height:46px;max-height:120px;
+  overflow-y:auto;transition:border-color .2s,box-shadow .2s;
+}
+textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,63,255,.08)}
+textarea::placeholder{color:var(--muted)}
+.btn{
+  width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:transform .13s,box-shadow .2s,background .2s;outline:none;color:#fff;
+  position:relative;
+}
+.btn:hover:not(:disabled){transform:scale(1.07)}
+.btn:active:not(:disabled){transform:scale(.94)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn-mic{background:var(--blue);box-shadow:0 4px 14px rgba(26,63,255,.25)}
+.btn-mic.recording{background:var(--red);box-shadow:0 4px 18px rgba(230,48,48,.4)}
+.btn-mic.recording::after{
+  content:'';position:absolute;inset:-3px;border-radius:50%;
+  border:2px solid rgba(230,48,48,.3);animation:ring 1.4s linear infinite
+}
+@keyframes ring{0%{transform:scale(1);opacity:1}100%{transform:scale(1.45);opacity:0}}
+.btn-send{background:var(--text);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.btn-send:hover:not(:disabled){background:#2d2d38}
+.footer-note{
+  font-family:'IBM Plex Mono',monospace;font-size:.54rem;color:var(--muted);
+  text-align:center;padding-top:7px;letter-spacing:.04em;
+}
+/* Toast */
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(14px);
+  background:var(--text);color:var(--white);
+  font-family:'IBM Plex Mono',monospace;font-size:.68rem;
+  padding:8px 16px;border-radius:var(--r);
+  opacity:0;transition:.3s;pointer-events:none;z-index:99;
+  white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:var(--shadow-lg);
+}
+.toast.err{background:var(--err)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="logo">
+      <div class="badge-fr"><div class="bl"></div><div class="wh"></div><div class="rd"></div></div>
+      <span class="logo-name">Talk with <span>Albert</span></span>
+    </div>
+    <span class="badge-dinum">DINUM · BETA</span>
+  </div>
+  <div class="header-right">
+    <div class="key-status">
+      <div class="dot" id="statusDot"></div>
+      <span id="statusText">Connexion…</span>
+    </div>
+    <select class="model-select" id="modelSel">
+      <option value="mistralai/Mistral-Small-3.2-24B-Instruct-2506">Mistral Small 3.2</option>
+      <option value="mistralai/Ministral-3-8B-Instruct-2512">Ministral 3B</option>
+      <option value="openai/gpt-oss-120b">GPT OSS 120B</option>
+    </select>
+  </div>
+</header>
+
+<!-- ALBERT CHARACTER STAGE -->
+<div class="albert-stage">
+  <div class="albert-figure" id="albertChar">
+    <!-- Beret -->
+    <div class="al-beret"><div class="al-beret-pom"></div></div>
+    <!-- Head -->
+    <div class="al-head">
+      <div class="al-brows">
+        <div class="al-brow l"></div>
+        <div class="al-brow r"></div>
+      </div>
+      <div class="al-eyes">
+        <div class="al-eye"></div>
+        <div class="al-eye"></div>
+      </div>
+      <div class="al-moustache">
+        <div></div><div></div>
+      </div>
+      <div class="al-mouth" id="albertMouth"><div class="al-mouth-inner"></div></div>
+    </div>
+    <!-- Neck -->
+    <div class="al-neck"></div>
+    <!-- Body -->
+    <div class="al-body">
+      <div class="al-lapel-l"></div>
+      <div class="al-lapel-r"></div>
+      <div class="al-shirt"></div>
+      <div class="al-tie"></div>
+    </div>
+  </div>
+  <div class="albert-name">Albert · IA Souveraine</div>
+  <div class="albert-status" id="albertStatus">En attente…</div>
+</div>
+
+<main id="chat">
+  <div class="empty" id="empty">
+    <p>Parlez ou écrivez à Albert<br>pour commencer la conversation</p>
+  </div>
+</main>
+
+<div class="input-zone">
+  <div class="waveform" id="waveform">
+    <div class="rec-badge"><div class="rec-dot"></div>REC</div>
+    <div class="bars" id="bars"></div>
+    <div class="timer-wrap">
+      <span class="timer-text" id="timerTxt">0:00</span>
+      <div class="silence-track" id="silTrack"><div class="silence-fill" id="silFill"></div></div>
+    </div>
+  </div>
+  <div class="processing" id="processing"><div class="spin"></div><span id="procTxt">Transcription…</span></div>
+  <div class="preview" id="preview"></div>
+  <div class="text-row">
+    <button class="btn btn-mic" id="btnMic" title="Enregistrer">
+      <svg id="icoMic" width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/>
+        <path d="M19 11a7 7 0 0 1-14 0M12 18v3M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <svg id="icoStop" width="18" height="18" fill="currentColor" viewBox="0 0 24 24" style="display:none">
+        <rect x="6" y="6" width="12" height="12" rx="2"/>
+      </svg>
+    </button>
+    <textarea id="txt" placeholder="Écrivez à Albert…" rows="1"></textarea>
+    <button class="btn btn-send" id="btnSend" disabled title="Envoyer">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <line x1="22" y1="2" x2="11" y2="13"/>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  </div>
+  <div class="footer-note">Albert API · DINUM · Hébergement souverain 🇫🇷</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BAR_COUNT=36, SILENCE_DELAY=2000;
+let messages=[],isRecording=false,analyser=null,animFrame=null,timerIv=null,recSecs=0;
+let audioCtx=null,micStream=null,mediaRec=null,audioChunks=[],silStart=null,silTimeout=null,hasValidKey=false;
+let currentUtterance=null,currentTtsBtn=null;
+
+const $=id=>document.getElementById(id);
+const model=$('modelSel'),chat=$('chat'),empty=$('empty'),waveform=$('waveform');
+const barsEl=$('bars'),timerTxt=$('timerTxt'),silTrack=$('silTrack'),silFill=$('silFill');
+const processing=$('processing'),procTxt=$('procTxt'),preview=$('preview');
+const txt=$('txt'),btnMic=$('btnMic'),btnSend=$('btnSend');
+const icoMic=$('icoMic'),icoStop=$('icoStop'),toastEl=$('toast');
+const statusDot=$('statusDot'),albertChar=$('albertChar'),albertStatus=$('albertStatus');
+
+const bars=Array.from({length:BAR_COUNT},()=>{
+  const b=document.createElement('div');b.className='bar';barsEl.appendChild(b);return b;
+});
+
+// ── Utilities ──
+function toast(msg,type=''){
+  toastEl.textContent=msg;toastEl.className='toast'+(type?' '+type:'')+' on';
+  clearTimeout(toastEl._t);toastEl._t=setTimeout(()=>{toastEl.className='toast'+(type?' '+type:'')},3500);
+}
+function showProc(msg){procTxt.textContent=msg;processing.classList.add('show')}
+function hideProc(){processing.classList.remove('show')}
+function syncSend(){btnSend.disabled=!(hasValidKey&&txt.value.trim())}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmtText(s){
+  return escHtml(s)
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/`(.+?)`/g,'<code style="background:#f0f0f0;padding:1px 5px;border-radius:4px;font-family:\'IBM Plex Mono\',monospace;font-size:.82em">$1</code>')
+    .replace(/\n/g,'<br>');
+}
+function setStatus(msg,active=false){
+  albertStatus.textContent=msg;
+  albertStatus.className='albert-status'+(active?' active':'');
+}
+
+// ── Albert animation ──
+function albertTalking(on){
+  if(on){albertChar.classList.add('talking');setStatus('En train de répondre…',true)}
+  else{albertChar.classList.remove('talking');setStatus('En attente…')}
+}
+
+// ── TTS ──
+function stopTts(){
+  if(currentUtterance){speechSynthesis.cancel();currentUtterance=null}
+  if(currentTtsBtn){
+    currentTtsBtn.classList.remove('playing');
+    currentTtsBtn.innerHTML=ttsIconHtml('speak');
+    currentTtsBtn=null;
+  }
+  albertTalking(false);
+}
+
+function ttsIconHtml(state){
+  if(state==='speak') return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Écouter`;
+  return `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="4" height="12" rx="1"/><rect x="14" y="6" width="4" height="12" rx="1"/></svg>Stop`;
+}
+
+function speakText(text,btn){
+  if(!('speechSynthesis' in window)){toast('Synthèse vocale non supportée','err');return}
+  // If already playing this button, stop
+  if(currentTtsBtn===btn){stopTts();return}
+  // Stop any existing
+  stopTts();
+
+  // Strip HTML
+  const plain=text.replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"');
+  const utter=new SpeechSynthesisUtterance(plain);
+  utter.lang='fr-FR';utter.rate=1.0;utter.pitch=1.05;
+
+  // Try to pick a French voice
+  const voices=speechSynthesis.getVoices();
+  const frVoice=voices.find(v=>v.lang.startsWith('fr')&&v.localService)||voices.find(v=>v.lang.startsWith('fr'));
+  if(frVoice)utter.voice=frVoice;
+
+  currentUtterance=utter;currentTtsBtn=btn;
+  btn.classList.add('playing');btn.innerHTML=ttsIconHtml('stop');
+  albertChar.classList.add('talking');setStatus('Lecture en cours…',true);
+
+  utter.onend=utter.onerror=()=>{
+    btn.classList.remove('playing');btn.innerHTML=ttsIconHtml('speak');
+    currentUtterance=null;currentTtsBtn=null;
+    albertChar.classList.remove('talking');setStatus('En attente…');
+  };
+  speechSynthesis.speak(utter);
+}
+
+// ── Init ──
+(async()=>{
+  try{
+    const r=await fetch('/api/config'),d=await r.json();
+    if(d.hasEnvKey){hasValidKey=true;statusDot.className='dot ok';statusText.textContent='Clé API chargée ✓';syncSend();setStatus('Prêt à vous aider !')}
+    else{statusDot.className='dot err';statusText.textContent='Clé API manquante';toast('Clé API non configurée dans .env','err');setStatus('Clé API manquante')}
+  }catch{statusDot.className='dot err';statusText.textContent='Erreur connexion';toast('Impossible de contacter le serveur','err');setStatus('Hors ligne')}
+  // Preload voices
+  speechSynthesis.getVoices();
+  speechSynthesis.addEventListener('voiceschanged',()=>speechSynthesis.getVoices());
+})();
+
+txt.addEventListener('input',()=>{txt.style.height='auto';txt.style.height=Math.min(txt.scrollHeight,120)+'px';syncSend()});
+txt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!btnSend.disabled)send()}});
+btnSend.addEventListener('click',send);
+btnMic.addEventListener('click',()=>{if(!hasValidKey){toast('Clé API non configurée','err');return;}isRecording?stopRec():startRec()});
+
+// ── WAV conversion ──
+function audioBufferToWav(buffer){
+  const sr=buffer.sampleRate,len=buffer.length;
+  let samples=buffer.getChannelData(0);
+  if(buffer.numberOfChannels>1){const r=buffer.getChannelData(1);samples=samples.map((l,i)=>(l+r[i])/2)}
+  const wav=new ArrayBuffer(44+len*2),v=new DataView(wav);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,'RIFF');v.setUint32(4,36+len*2,true);ws(8,'WAVE');ws(12,'fmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+  ws(36,'data');v.setUint32(40,len*2,true);
+  let off=44;
+  for(let i=0;i<len;i++){const s=Math.max(-1,Math.min(1,samples[i]));v.setInt16(off,s<0?s*0x8000:s*0x7FFF,true);off+=2}
+  return wav;
+}
+async function convertToWav(blob){
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  const buf=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=async e=>{try{res(await ctx.decodeAudioData(e.target.result))}catch(err){rej(err)}};fr.onerror=rej;fr.readAsArrayBuffer(blob)});
+  return new Blob([audioBufferToWav(buf)],{type:'audio/wav'});
+}
+
+// ── Recording ──
+async function startRec(){
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    await audioCtx.resume();
+    analyser=audioCtx.createAnalyser();analyser.fftSize=256;
+    audioCtx.createMediaStreamSource(micStream).connect(analyser);
+    let mime='';
+    if(MediaRecorder.isTypeSupported('audio/webm'))mime='audio/webm';
+    else if(MediaRecorder.isTypeSupported('audio/mp4'))mime='audio/mp4';
+    mediaRec=new MediaRecorder(micStream,mime?{mimeType:mime}:{});
+    audioChunks=[];
+    mediaRec.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data)};
+    mediaRec.onstop=()=>transcribe();
+    mediaRec.start(1000);
+    isRecording=true;btnMic.classList.add('recording');
+    icoMic.style.display='none';icoStop.style.display='';
+    waveform.classList.add('active');
+    recSecs=0;updateTimer();timerIv=setInterval(()=>{recSecs++;updateTimer()},1000);
+    setStatus('🎙 Enregistrement…',true);
+    drawWave();
+  }catch(e){toast('Micro inaccessible : '+e.message,'err')}
+}
+function stopRec(){if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop();cleanup()}
+function cleanup(){
+  if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
+  if(audioCtx){audioCtx.close();audioCtx=null}
+  cancelAnimationFrame(animFrame);clearInterval(timerIv);clearTimeout(silTimeout);
+  silTimeout=null;silStart=null;silTrack.classList.remove('show');
+  silFill.style.transition='none';silFill.style.transform='scaleX(1)';
+  waveform.classList.remove('active');btnMic.classList.remove('recording');
+  icoMic.style.display='';icoStop.style.display='none';isRecording=false;
+  setStatus('En attente…');
+}
+function updateTimer(){const m=Math.floor(recSecs/60),s=recSecs%60;timerTxt.textContent=`${m}:${s.toString().padStart(2,'0')}`}
+function drawWave(){
+  if(!analyser||!isRecording)return;
+  const d=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(d);
+  let sum=0;for(let i=0;i<d.length;i++)sum+=d[i];const avg=sum/d.length;
+  const step=Math.floor(d.length/BAR_COUNT);
+  for(let i=0;i<BAR_COUNT;i++){const v=d[i*step]/255;bars[i].style.height=Math.max(3,v*34)+'px'}
+  const silent=avg<12;
+  if(silent&&recSecs>1){
+    if(!silStart){
+      silStart=Date.now();silTrack.classList.add('show');
+      silFill.style.transition='none';silFill.style.transform='scaleX(1)';silFill.offsetHeight;
+      silFill.style.transition=`transform ${SILENCE_DELAY}ms linear`;silFill.style.transform='scaleX(0)';
+      if(silTimeout)clearTimeout(silTimeout);
+      silTimeout=setTimeout(()=>{if(isRecording)stopRec()},SILENCE_DELAY);
+    }
+  }else if(silStart){
+    silStart=null;if(silTimeout){clearTimeout(silTimeout);silTimeout=null}
+    silTrack.classList.remove('show');silFill.style.transform='scaleX(1)';
+  }
+  animFrame=requestAnimationFrame(drawWave);
+}
+
+// ── Transcribe ──
+async function transcribe(){
+  if(!audioChunks.length){toast('Aucune donnée audio','err');return}
+  const webm=new Blob(audioChunks,{type:mediaRec?.mimeType||'audio/webm'});
+  showProc('Conversion audio…');
+  try{
+    const wav=await convertToWav(webm);
+    showProc('Transcription Whisper…');
+    const form=new FormData();form.append('file',wav,'audio.wav');
+    const resp=await fetch('/api/transcribe',{method:'POST',body:form});
+    const data=await resp.json();hideProc();
+    if(!resp.ok)throw new Error(data.error||`HTTP ${resp.status}`);
+    const text=data.text?.trim();
+    if(!text){toast('Aucune parole détectée','err');return}
+    txt.value=text;txt.style.height='auto';txt.style.height=Math.min(txt.scrollHeight,120)+'px';
+    preview.textContent=`🎙 « ${text} »`;preview.classList.add('show');syncSend();
+    setTimeout(()=>{preview.classList.remove('show');if(txt.value.trim())send()},1200);
+  }catch(e){hideProc();toast('Erreur: '+e.message,'err')}
+}
+
+// ── Send message ──
+async function send(){
+  const text=txt.value.trim();if(!text||!hasValidKey)return;
+  stopTts();
+  empty.style.display='none';
+  messages.push({role:'user',content:text});
+  appendMsg('user',text);txt.value='';txt.style.height='auto';syncSend();
+  btnMic.disabled=true;btnSend.disabled=true;
+  const aiEl=appendMsg('ai',null);
+  const contentEl=aiEl.querySelector('.bubble-body');
+  let full='';
+  albertTalking(true);
+  try{
+    const resp=await fetch('/api/chat',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:model.value,messages,max_tokens:2048})
+    });
+    if(!resp.ok){
+      const err=await resp.json().catch(()=>({}));
+      const msg=err.detail||err.error||err.message||`HTTP ${resp.status}`;
+      if(resp.status===401){statusDot.className='dot err';statusText.textContent='Clé API invalide';hasValidKey=false;toast('Clé API invalide','err')}
+      throw new Error(msg);
+    }
+    statusDot.className='dot ok';statusText.textContent='Clé API chargée ✓';
+    contentEl.querySelector('.typing')?.remove();
+    const reader=resp.body.getReader(),decoder=new TextDecoder();let buf='';
+    while(true){
+      const{done,value}=await reader.read();if(done)break;
+      buf+=decoder.decode(value,{stream:true});
+      const lines=buf.split('\n');buf=lines.pop();
+      for(const line of lines){
+        if(!line.startsWith('data: '))continue;
+        const raw=line.slice(6).trim();if(raw==='[DONE]')break;
+        try{const delta=JSON.parse(raw).choices?.[0]?.delta?.content;if(delta){full+=delta;contentEl.innerHTML=fmtText(full)}}catch{}
+      }
+    }
+  }catch(e){
+    contentEl.querySelector('.typing')?.remove();
+    contentEl.innerHTML=`<span style="color:var(--err);font-family:'IBM Plex Mono',monospace;font-size:.8rem">⚠ ${escHtml(e.message)}</span>`;
+    toast(e.message,'err');
+  }
+  albertTalking(false);
+  if(full){
+    messages.push({role:'assistant',content:full});
+    // Add TTS button to this message
+    const ttsBtn=aiEl.querySelector('.btn-tts');
+    if(ttsBtn){
+      ttsBtn.style.display='inline-flex';
+      ttsBtn.addEventListener('click',()=>speakText(contentEl.innerHTML,ttsBtn));
+    }
+  }
+  btnMic.disabled=false;syncSend();chat.scrollTop=chat.scrollHeight;
+}
+
+// ── Append message ──
+function appendMsg(role,text){
+  const wrap=document.createElement('div');wrap.className=`msg ${role}`;
+  const ava=document.createElement('div');ava.className=`ava ${role}`;
+  ava.textContent=role==='user'?'V':'🇫🇷';
+  const bub=document.createElement('div');bub.className='bubble';
+  
+  const meta=document.createElement('div');meta.className='bubble-meta';
+  const lbl=document.createElement('div');lbl.className='bubble-label';
+  lbl.textContent=role==='user'?'Vous':(model.value.split('/')[1]||'Albert');
+  meta.appendChild(lbl);
+
+  // TTS button only for AI messages
+  if(role==='ai'){
+    const ttsBtn=document.createElement('button');
+    ttsBtn.className='btn-tts';
+    ttsBtn.style.display='none'; // shown when content ready
+    ttsBtn.innerHTML=ttsIconHtml('speak');
+    meta.appendChild(ttsBtn);
+  }
+
+  const body=document.createElement('div');body.className='bubble-body';
+  body.innerHTML=text===null
+    ?'<div class="typing"><span></span><span></span><span></span></div>'
+    :fmtText(text);
+  bub.appendChild(meta);bub.appendChild(body);wrap.appendChild(ava);wrap.appendChild(bub);
+  chat.appendChild(wrap);chat.scrollTop=chat.scrollHeight;return wrap;
+}
+</script>
+</body>
+</html>

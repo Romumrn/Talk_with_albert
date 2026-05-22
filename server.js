@@ -24,6 +24,13 @@ function resolveKey(req) {
   return process.env.ALBERT_API_KEY || ''; // UNIQUEMENT depuis .env
 }
 
+function resolveKey(req) {
+  const key = process.env.ALBERT_API_KEY || '';
+  console.log('Clé utilisée (début/fin):', `"${key.substring(0,8)}...${key.slice(-4)}"`);
+  console.log('Longueur clé:', key.length);
+  return key;
+}
+
 // ── Transcription audio (format CORRECT pour Albert) ──────────
 // ── Transcription audio (format CORRECT selon doc Albert) ──────────
 app.post('/api/transcribe', upload.single('file'), async (req, res) => {
